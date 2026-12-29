@@ -38,7 +38,7 @@
   #load { position: fixed; left: 6vw; bottom: 17vh; width: 38vw; min-width: 340px; }
   #status { font-size: 3.4vh; color: var(--acc); text-transform: uppercase; letter-spacing: .1vh; min-height: 4vh; }
   #file { font-size: 2.1vh; color: var(--dim); margin: .8vh 0 1.8vh; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 2.6vh; }
-  #bar { position: relative; height: 3vh; border: .35vh solid var(--acc); background: rgba(18,14,3,.8); }
+  #bar { position: relative; overflow: hidden; height: 3vh; border: .35vh solid var(--acc); background: rgba(18,14,3,.8); }
   #fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--acc); }
   /* сегменты поверх заливки */
   #bar::after { content: ""; position: absolute; inset: 0;
@@ -81,17 +81,17 @@
     <div class="name" id="sname">Z-BACKROOMS</div>
     <div>КАРТА: <b id="smap">—</b></div>
     <div>СЛОТОВ: <b id="smax">—</b></div>
-    <div>DISCORD: <b>discord.gg/92be8A6U2U</b></div>
+    <div>DISCORD: <b>discord.gg/VVZzKrf7Wr</b></div>
   </div>
 
 <script>
   // ===== настройки (можно править) =====
   var TIPS = [
-    "Миндальный <b>шприц</b> возвращает разум.",
-    "Разум убывает со временем: примерно за <b>3 минуты</b> до превращения в тварь.",
+    "Миндальный <b>шприц</b> возвращает рассудок.",
+    "Рассудок убывает со временем: примерно за <b>3 минуты</b> до превращения в тварь.",
     "Список игроков открывается клавишей <b>TAB</b>.",
-    "Не забывай следить за своим разумом.",
-    "Заходи в наш Discord: <b>discord.gg/92be8A6U2U</b>"
+    "Не забывай следить за своим рассудком.",
+    "Заходи в наш Discord: <b>discord.gg/VVZzKrf7Wr</b>"
   ];
   var TIP_SECONDS = 6;
 
