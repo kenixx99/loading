@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Z-Backrooms</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  @font-face { font-family: "VCR"; src: url("vcr.ttf"); }
+  :root { --acc: #ffd73c; --red: #e61e1e; --cream: #f0e4b9; --dim: #aa9e73; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #000; color: var(--cream);
+    font-family: "VCR", "Courier New", monospace; }
+
+  /* фон: картинка bg.jpg (чтобы поменять фон, просто замени этот файл) */
+  #bg { position: fixed; inset: 0; background: url("bg.jpg") center / cover no-repeat; }
+
+  /* затемнение слева, виньетка, строки развёртки, мерцание */
+  .shade { position: fixed; inset: 0;
+    background: linear-gradient(90deg, rgba(0,0,0,.45) 0%, rgba(0,0,0,.25) 34%, rgba(0,0,0,0) 62%); }
+  .vig { position: fixed; inset: 0; box-shadow: inset 0 0 18vh rgba(0,0,0,.8); pointer-events: none; }
+  .scan { position: fixed; inset: 0; pointer-events: none; opacity: .5;
+    background: repeating-linear-gradient(0deg, rgba(0,0,0,.28) 0, rgba(0,0,0,.28) 1px, transparent 1px, transparent 4px);
+    animation: flick 6s infinite steps(1); }
+  @keyframes flick { 0%, 100% { opacity: .5 } 47% { opacity: .5 } 48% { opacity: .35 } 50% { opacity: .55 } 52% { opacity: .5 } }
+
+  /* логотип */
+  /* в самом видео уже есть логотип по центру, поэтому этот скрыт; чтобы вернуть, поменяй display: none на display: flex */
+  #logo { position: fixed; left: 6vw; top: 9vh; display: none; align-items: flex-end; gap: 1.2vw; line-height: .8; }
+  #logo .z { font-size: 17vh; color: var(--red); text-shadow: 0 0 2vh rgba(230,30,30,.45); }
+  #logo .t { font-size: 7.4vh; color: var(--acc); padding-bottom: 1.1vh; text-shadow: 0 0 1.6vh rgba(255,215,60,.35); }
+
+  /* верх справа: REC и таймер */
+  #rec { position: fixed; right: 4vw; top: 5vh; font-size: 3vh; color: var(--cream); display: flex; align-items: center; gap: 1.2vh; }
+  #rec i { width: 1.8vh; height: 1.8vh; border-radius: 50%; background: #e61e1e; animation: blink 1.2s infinite steps(1); }
+  @keyframes blink { 50% { opacity: 0 } }
+
+  /* прогресс слева снизу */
+  #load { position: fixed; left: 6vw; bottom: 17vh; width: 38vw; min-width: 340px; }
+  #status { font-size: 3.4vh; color: var(--acc); text-transform: uppercase; letter-spacing: .1vh; min-height: 4vh; }
+  #file { font-size: 2.1vh; color: var(--dim); margin: .8vh 0 1.8vh; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 2.6vh; }
+  #bar { position: relative; height: 3vh; border: .35vh solid var(--acc); background: rgba(18,14,3,.8); }
+  #fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--acc); }
+  /* сегменты поверх заливки */
+  #bar::after { content: ""; position: absolute; inset: 0;
+    background: repeating-linear-gradient(90deg, transparent 0, transparent calc(1.6vh - 3px), rgba(18,14,3,.9) calc(1.6vh - 3px), rgba(18,14,3,.9) 1.6vh); }
+  #bar.wait #fill { width: 22% !important; animation: slide 1.4s infinite linear; opacity: .7; }
+  @keyframes slide { from { left: -22% } to { left: 100% } }
+  #meta { display: flex; justify-content: space-between; margin-top: 1.2vh; font-size: 2.2vh; color: var(--cream); }
+  #meta span:last-child { color: var(--dim); }
+
+  /* подсказки */
+  #tip { position: fixed; left: 6vw; bottom: 7vh; width: 52vw; font-size: 2.3vh; color: var(--cream); opacity: 0; transition: opacity .6s; }
+  #tip.show { opacity: .95; }
+  #tip b { color: var(--acc); font-weight: normal; }
+
+  /* сервер справа снизу */
+  #srv { position: fixed; right: 4vw; bottom: 7vh; text-align: right; font-size: 2.2vh; line-height: 1.5; color: var(--dim); max-width: 36vw; }
+  #srv .name { color: var(--cream); font-size: 2.8vh; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #srv b { color: var(--acc); font-weight: normal; }
+</style>
+</head>
+<body>
+  <div id="bg"></div>
+  <div class="shade"></div>
+  <div class="vig"></div>
+  <div class="scan"></div>
+
+  <div id="logo"><span class="z">Z</span><span class="t">Backrooms</span></div>
+  <div id="rec"><i></i><span id="time">00:00:00</span></div>
+
+  <div id="load">
+    <div id="status">ПОДКЛЮЧЕНИЕ</div>
+    <div id="file"></div>
+    <div id="bar" class="wait"><div id="fill"></div></div>
+    <div id="meta"><span id="pct">0%</span><span id="count"></span></div>
+  </div>
+
+  <div id="tip"></div>
+
+  <div id="srv">
+    <div class="name" id="sname">Z-BACKROOMS</div>
+    <div>КАРТА: <b id="smap">—</b></div>
+    <div>СЛОТОВ: <b id="smax">—</b></div>
+    <div>DISCORD: <b>discord.gg/92be8A6U2U</b></div>
+  </div>
+
+<script>
+  // ===== настройки (можно править) =====
+  var TIPS = [
+    "Миндальный <b>шприц</b> возвращает разум.",
+    "Разум убывает со временем: примерно за <b>3 минуты</b> до превращения в тварь.",
+    "Список игроков открывается клавишей <b>TAB</b>.",
+    "Не забывай следить за своим разумом.",
+    "Заходи в наш Discord: <b>discord.gg/92be8A6U2U</b>"
+  ];
+  var TIP_SECONDS = 6;
+
+  // ===== перевод статусов GMod (то, чего нет в списке, показывается как есть) =====
+  var STATUS = [
+    [/sending client info/i, "Отправка данных клиента"],
+    [/retrieving server info/i, "Получение данных сервера"],
+    [/mounting|workshop/i, "Подключение Workshop"],
+    [/downloading.*lua|lua/i, "Загрузка Lua"],
+    [/precach|loading.*(model|sound|material)/i, "Подготовка ресурсов"],
+    [/downloading/i, "Загрузка файлов"],
+    [/signon|connecting|connected|initializ/i, "Подключение к серверу"],
+    [/loading|starting/i, "Загрузка"]
+  ];
+  function ru(s) {
+    for (var i = 0; i < STATUS.length; i++) if (STATUS[i][0].test(s)) return STATUS[i][1];
+    return s;
+  }
+
+  // ===== состояние =====
+  var total = 0, needed = 0, target = 0, shown = 0;
+  var el = function (id) { return document.getElementById(id); };
+
+  // GMod сам вызывает эти функции:
+  function GameDetails(servername, serverurl, mapname, maxplayers, steamid, gamemode) {
+    if (servername) el("sname").textContent = servername;
+    if (mapname) el("smap").textContent = mapname;
+    if (maxplayers) el("smax").textContent = maxplayers;
+  }
+  function SetFilesTotal(t) { total = Number(t) || 0; update(); }
+  function SetFilesNeeded(n) { needed = Number(n) || 0; update(); }
+  function SetStatusChanged(s) { el("status").textContent = ru(String(s)); }
+  function DownloadingFile(f) {
+    var name = String(f).split("/").pop();
+    el("file").textContent = name;
+  }
+
+  function update() {
+    if (total > 0) {
+      var done = Math.max(0, total - needed);
+      target = Math.min(1, done / total);
+      el("bar").classList.remove("wait");
+      el("count").textContent = "ФАЙЛОВ: " + done + " / " + total;
+    }
+  }
+
+  // плавное движение шкалы
+  (function loop() {
+    shown += (target - shown) * 0.08;
+    if (Math.abs(target - shown) < 0.0005) shown = target;
+    el("fill").style.width = (shown * 100).toFixed(1) + "%";
+    el("pct").textContent = Math.round(shown * 100) + "%";
+    requestAnimationFrame(loop);
+  })();
+
+  // таймер REC
+  var t0 = Date.now();
+  setInterval(function () {
+    var s = Math.floor((Date.now() - t0) / 1000);
+    var p = function (n) { return (n < 10 ? "0" : "") + n; };
+    el("time").textContent = p(Math.floor(s / 3600)) + ":" + p(Math.floor(s / 60) % 60) + ":" + p(s % 60);
+  }, 500);
+
+  // подсказки
+  var tipIdx = Math.floor(Math.random() * TIPS.length);
+  function showTip() {
+    var t = el("tip");
+    t.classList.remove("show");
+    setTimeout(function () {
+      t.innerHTML = TIPS[tipIdx];
+      tipIdx = (tipIdx + 1) % TIPS.length;
+      t.classList.add("show");
+    }, 600);
+  }
+  showTip();
+  setInterval(showTip, TIP_SECONDS * 1000);
+
+  // проверка вне игры: откройте index.html?demo, чтобы увидеть работу шкалы
+  if (/[?&]demo/.test(location.search)) {
+    GameDetails("Z-Backrooms #1", "", "gm_backrooms", 16, "", "zcity");
+    SetFilesTotal(120);
+    var n = 120, steps = ["Sending client info...", "Retrieving server info...", "Mounting Addons", "Downloading Lua Files", "Downloading file", "Initializing..."];
+    SetFilesNeeded(n);
+    var k = 0;
+    setInterval(function () {
+      if (n > 0) { n -= 2; SetFilesNeeded(n); DownloadingFile("materials/zbackrooms/menu_bg_" + n + ".vtf"); }
+      SetStatusChanged(steps[Math.min(steps.length - 1, Math.floor((120 - n) / 22))]);
+    }, 250);
+  }
+</script>
+</body>
+</html>
