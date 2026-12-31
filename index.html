@@ -40,17 +40,17 @@
   #snd.on { color: var(--cream); }
 
   /* прогресс слева снизу */
-  #load { position: fixed; left: 6vw; bottom: 17vh; width: 38vw; min-width: 340px; }
-  #status { font-size: 3.4vh; color: var(--acc); text-transform: uppercase; letter-spacing: .1vh; min-height: 4vh; }
-  #file { font-size: 2.1vh; color: var(--dim); margin: .8vh 0 1.8vh; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 2.6vh; }
-  #bar { position: relative; overflow: hidden; height: 3vh; border: .35vh solid var(--acc); background: rgba(18,14,3,.8); }
+  #load { position: fixed; left: 6vw; bottom: 17vh; width: 27vw; min-width: 280px; }
+  #status { font-size: 2vh; color: var(--acc); text-transform: uppercase; letter-spacing: .06vh; min-height: 2.5vh; }
+  #file { font-size: 1.35vh; color: var(--dim); margin: .45vh 0 .9vh; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 1.6vh; }
+  #bar { position: relative; overflow: hidden; height: 1.25vh; border: .18vh solid var(--acc); background: rgba(18,14,3,.8); }
   #fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--acc); }
   /* сегменты поверх заливки */
   #bar::after { content: ""; position: absolute; inset: 0;
-    background: repeating-linear-gradient(90deg, transparent 0, transparent calc(1.6vh - 3px), rgba(18,14,3,.9) calc(1.6vh - 3px), rgba(18,14,3,.9) 1.6vh); }
+    background: repeating-linear-gradient(90deg, transparent 0, transparent calc(.9vh - 2px), rgba(18,14,3,.9) calc(.9vh - 2px), rgba(18,14,3,.9) .9vh); }
   #bar.wait #fill { width: 22% !important; animation: slide 1.4s infinite linear; opacity: .7; }
   @keyframes slide { from { left: -22% } to { left: 100% } }
-  #meta { display: flex; justify-content: space-between; margin-top: 1.2vh; font-size: 2.2vh; color: var(--cream); }
+  #meta { display: flex; justify-content: space-between; margin-top: .55vh; font-size: 1.35vh; color: var(--cream); }
   #meta span:last-child { color: var(--dim); }
 
   /* подсказки */
